@@ -30,7 +30,7 @@ export default function StoryForm({ onSubmit, isLoading }: StoryFormProps) {
     };
 
     return (
-        <div className="glass-panel" style={{ maxWidth: '600px', margin: '40px auto', textAlign: 'center' }}>
+        <div className="glass-panel" style={{ maxWidth: '600px', margin: '20px auto', textAlign: 'center' }}>
             <h2 style={{ color: 'var(--text-dark)', marginBottom: '20px', fontSize: '1.8rem' }}>
                 What story do you want?
             </h2>

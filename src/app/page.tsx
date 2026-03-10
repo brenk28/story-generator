@@ -45,17 +45,50 @@ export default function Home() {
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       <Header onOpenSettings={() => setIsSettingsOpen(true)} />
 
-      <main style={{ flex: 1, padding: '20px' }}>
+      <main style={{ flex: 1, padding: '10px 20px', display: 'flex', flexDirection: 'column', justifyContent: 'center', minHeight: 0 }}>
         {!pages ? (
-          <StoryForm onSubmit={handleGenerateStory} isLoading={isLoading} />
+          <div style={{ width: '100%', maxWidth: '600px', margin: '0 auto' }}>
+            <StoryForm onSubmit={handleGenerateStory} isLoading={isLoading} />
+          </div>
         ) : (
-          <div className="animate-bounce-in">
+          <div className="animate-bounce-in" style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
             <StoryViewer pages={pages} onReset={() => setPages(null)} />
           </div>
         )}
       </main>
 
       <Footer />
+
+      {isLoading && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(247, 255, 247, 0.9)',
+          backdropFilter: 'blur(8px)',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000,
+          textAlign: 'center'
+        }}>
+          <div className="animate-magic" style={{ fontSize: '120px', marginBottom: '20px', position: 'relative' }}>
+            🪄
+            <span className="sparkle" style={{ position: 'absolute', top: '-10px', right: '-10px', fontSize: '40px' }}>✨</span>
+            <span className="sparkle" style={{ position: 'absolute', bottom: '10px', left: '-20px', fontSize: '30px', animationDelay: '0.2s' }}>✨</span>
+            <span className="sparkle" style={{ position: 'absolute', top: '40px', left: '100px', fontSize: '35px', animationDelay: '0.5s' }}>✨</span>
+          </div>
+          <h2 style={{ color: 'var(--primary)', fontSize: '2.5rem', marginBottom: '10px' }}>
+            Mixing Magic Ink...
+          </h2>
+          <p style={{ fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--text-dark)' }}>
+            Your story is being written by forest fairies! 🧚‍♂️
+          </p>
+        </div>
+      )}
 
       {isSettingsOpen && <Settings onClose={() => setIsSettingsOpen(false)} />}
     </div>

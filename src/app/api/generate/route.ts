@@ -10,9 +10,9 @@ export async function POST(req: Request) {
 
         // Grade-based configuration
         const gradeConfig: Record<string, { pages: number; level: string; sentences: string }> = {
-            'K': { pages: 5, level: 'a kindergartener (age 5-6)', sentences: '1 very simple sentence with short, common words' },
-            '1': { pages: 6, level: 'a 1st grader (age 6-7)', sentences: '1-2 simple sentences with basic vocabulary' },
-            '2': { pages: 8, level: 'a 2nd grader (age 7-8)', sentences: '2 sentences with slightly richer vocabulary' },
+            'K': { pages: 10, level: 'a kindergartener (age 5-6)', sentences: '1 very simple sentence with short, common words' },
+            '1': { pages: 10, level: 'a 1st grader (age 6-7)', sentences: '1-2 simple sentences with basic vocabulary' },
+            '2': { pages: 10, level: 'a 2nd grader (age 7-8)', sentences: '2 sentences with slightly richer vocabulary' },
             '3': { pages: 10, level: 'a 3rd grader (age 8-9)', sentences: '2-3 sentences with descriptive language' },
             '4': { pages: 12, level: 'a 4th grader (age 9-10)', sentences: '3 sentences with vivid, expressive vocabulary' },
             '5': { pages: 15, level: 'a 5th grader (age 10-11)', sentences: '3-4 sentences with advanced vocabulary and figurative language' },
