@@ -1,16 +1,61 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import StoryForm, { type GradeLevel } from '@/components/StoryForm';
+import StoryForm, { type GradeLevel, type SavedStory } from '@/components/StoryForm';
 import Settings from '@/components/Settings';
 import StoryViewer from '@/components/StoryViewer';
+
+function loadSavedStories(): SavedStory[] {
+  try {
+    const raw = localStorage.getItem('saved_stories');
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
 
 export default function Home() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [pages, setPages] = useState<any[] | null>(null);
+  const [currentPrompt, setCurrentPrompt] = useState('');
+  const [currentGrade, setCurrentGrade] = useState<GradeLevel>('K');
+  const [savedStories, setSavedStories] = useState<SavedStory[]>([]);
+  const [isSaved, setIsSaved] = useState(false);
+
+  useEffect(() => {
+    setSavedStories(loadSavedStories());
+  }, []);
+
+  const handleSaveStory = useCallback(() => {
+    if (!pages || !currentPrompt) return;
+    const story: SavedStory = {
+      id: Date.now().toString(),
+      title: currentPrompt,
+      grade: currentGrade,
+      pages,
+      savedAt: new Date().toISOString(),
+    };
+    const updated = [story, ...loadSavedStories()];
+    localStorage.setItem('saved_stories', JSON.stringify(updated));
+    setSavedStories(updated);
+    setIsSaved(true);
+  }, [pages, currentPrompt, currentGrade]);
+
+  const handleDeleteStory = useCallback((id: string) => {
+    const updated = loadSavedStories().filter(s => s.id !== id);
+    localStorage.setItem('saved_stories', JSON.stringify(updated));
+    setSavedStories(updated);
+  }, []);
+
+  const handleLoadStory = useCallback((story: SavedStory) => {
+    setPages(story.pages);
+    setCurrentPrompt(story.title);
+    setCurrentGrade(story.grade);
+    setIsSaved(true);
+  }, []);
 
   const handleGenerateStory = async (prompt: string, grade: GradeLevel) => {
     const apiKey = localStorage.getItem('llm_api_key');
@@ -20,6 +65,9 @@ export default function Home() {
       return;
     }
 
+    setCurrentPrompt(prompt);
+    setCurrentGrade(grade);
+    setIsSaved(false);
     setIsLoading(true);
     try {
       const res = await fetch('/api/generate', {
@@ -48,11 +96,17 @@ export default function Home() {
       <main style={{ flex: 1, padding: '10px 20px', display: 'flex', flexDirection: 'column', justifyContent: 'center', minHeight: 0 }}>
         {!pages ? (
           <div style={{ width: '100%', maxWidth: '600px', margin: '0 auto' }}>
-            <StoryForm onSubmit={handleGenerateStory} isLoading={isLoading} />
+            <StoryForm
+              onSubmit={handleGenerateStory}
+              isLoading={isLoading}
+              savedStories={savedStories}
+              onLoadStory={handleLoadStory}
+              onDeleteStory={handleDeleteStory}
+            />
           </div>
         ) : (
           <div className="animate-bounce-in" style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-            <StoryViewer pages={pages} onReset={() => setPages(null)} />
+            <StoryViewer pages={pages} onReset={() => { setPages(null); setIsSaved(false); }} onSave={handleSaveStory} isSaved={isSaved} />
           </div>
         )}
       </main>

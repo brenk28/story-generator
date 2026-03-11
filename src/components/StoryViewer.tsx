@@ -11,9 +11,11 @@ interface PageData {
 interface StoryViewerProps {
     pages: PageData[];
     onReset: () => void;
+    onSave?: () => void;
+    isSaved?: boolean;
 }
 
-export default function StoryViewer({ pages, onReset }: StoryViewerProps) {
+export default function StoryViewer({ pages, onReset, onSave, isSaved }: StoryViewerProps) {
     const [currentPage, setCurrentPage] = useState(0);
 
     if (!pages || pages.length === 0) return null;
@@ -106,13 +108,25 @@ export default function StoryViewer({ pages, onReset }: StoryViewerProps) {
                             Next ➡️
                         </button>
                     ) : (
-                        <button
-                            className="animate-bounce-in"
-                            onClick={onReset}
-                            style={{ padding: '8px 20px', fontSize: '1rem' }}
-                        >
-                            Read Another Story 🔄
-                        </button>
+                        <>
+                            {onSave && (
+                                <button
+                                    className={isSaved ? "secondary" : "accent"}
+                                    onClick={onSave}
+                                    disabled={isSaved}
+                                    style={{ padding: '8px 20px', fontSize: '1rem', opacity: isSaved ? 0.7 : 1 }}
+                                >
+                                    {isSaved ? 'Saved! ✅' : 'Save Story 💾'}
+                                </button>
+                            )}
+                            <button
+                                className="animate-bounce-in"
+                                onClick={onReset}
+                                style={{ padding: '8px 20px', fontSize: '1rem' }}
+                            >
+                                Read Another Story 🔄
+                            </button>
+                        </>
                     )}
                 </div>
             </div>

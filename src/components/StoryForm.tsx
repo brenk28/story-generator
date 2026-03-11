@@ -4,6 +4,14 @@ import React, { useState } from 'react';
 
 export type GradeLevel = 'K' | '1' | '2' | '3' | '4' | '5';
 
+export interface SavedStory {
+    id: string;
+    title: string;
+    grade: GradeLevel;
+    pages: any[];
+    savedAt: string;
+}
+
 const GRADE_OPTIONS: { value: GradeLevel; label: string }[] = [
     { value: 'K', label: '🧒 Kindergarten' },
     { value: '1', label: '📖 1st Grade' },
@@ -16,9 +24,12 @@ const GRADE_OPTIONS: { value: GradeLevel; label: string }[] = [
 interface StoryFormProps {
     onSubmit: (prompt: string, grade: GradeLevel) => void;
     isLoading: boolean;
+    savedStories: SavedStory[];
+    onLoadStory: (story: SavedStory) => void;
+    onDeleteStory: (id: string) => void;
 }
 
-export default function StoryForm({ onSubmit, isLoading }: StoryFormProps) {
+export default function StoryForm({ onSubmit, isLoading, savedStories, onLoadStory, onDeleteStory }: StoryFormProps) {
     const [prompt, setPrompt] = useState('');
     const [grade, setGrade] = useState<GradeLevel>('K');
 
@@ -90,6 +101,66 @@ export default function StoryForm({ onSubmit, isLoading }: StoryFormProps) {
                     {isLoading ? '⏳ Magic in progress...' : 'Generate Story! ✨'}
                 </button>
             </form>
+
+            {savedStories.length > 0 && (
+                <div style={{ marginTop: '25px', borderTop: '3px dashed var(--text-dark)', paddingTop: '20px' }}>
+                    <h3 style={{ color: 'var(--text-dark)', marginBottom: '12px', fontSize: '1.2rem' }}>
+                        📚 My Saved Stories
+                    </h3>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '200px', overflowY: 'auto' }}>
+                        {savedStories.map((story) => (
+                            <div
+                                key={story.id}
+                                style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '8px',
+                                    padding: '10px 14px',
+                                    backgroundColor: '#fff',
+                                    borderRadius: 'var(--radius-sm)',
+                                    border: 'var(--border-thick) solid var(--text-dark)',
+                                    cursor: 'pointer',
+                                    textAlign: 'left',
+                                    transition: 'transform 0.1s',
+                                }}
+                                onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.02)')}
+                                onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
+                            >
+                                <div
+                                    style={{ flex: 1, cursor: 'pointer' }}
+                                    onClick={() => onLoadStory(story)}
+                                >
+                                    <div style={{ fontWeight: 'bold', fontSize: '1rem', lineHeight: 1.3 }}>
+                                        {story.title.length > 60 ? story.title.slice(0, 60) + '...' : story.title}
+                                    </div>
+                                    <div style={{ fontSize: '0.8rem', color: '#666', marginTop: '2px' }}>
+                                        Grade {story.grade} · {new Date(story.savedAt).toLocaleDateString()}
+                                    </div>
+                                </div>
+                                <button
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        onDeleteStory(story.id);
+                                    }}
+                                    style={{
+                                        background: 'none',
+                                        border: 'none',
+                                        cursor: 'pointer',
+                                        fontSize: '1.2rem',
+                                        padding: '4px 8px',
+                                        borderRadius: '6px',
+                                        color: '#999',
+                                        boxShadow: 'none',
+                                    }}
+                                    title="Delete story"
+                                >
+                                    🗑️
+                                </button>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
